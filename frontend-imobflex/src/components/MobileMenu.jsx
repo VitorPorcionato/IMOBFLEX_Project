@@ -51,8 +51,7 @@ export default function MobileMenu() {
         hidden={!open}
         onClick={() => setOpen(false)}
       >
-        <Link href="/imoveis?purpose=SALE">Comprar</Link>
-        <Link href="/imoveis?purpose=RENT">Alugar</Link>
+        <Link href="/imoveis">Imóveis</Link>
         <Link href="/sobre">Sobre nós</Link>
         <Link href="/contato">Contato</Link>
         <Link href="/painel" className="btn secondary">

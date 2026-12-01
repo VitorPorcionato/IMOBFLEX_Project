@@ -33,13 +33,13 @@
 .login-profile-options label.selected {
   border-color: var(--color-crimson);
   background: #fff4f6;
-  color: var(--color-wine);
+  color: var(--accent-foreground);
 }
 .login-profile-options label:hover {
   border-color: var(--color-crimson);
 }
 .login-profile-options label:focus-within {
-  outline: 3px solid var(--color-crimson);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 .login-profile-options input[type="radio"] {
@@ -60,7 +60,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .client-overview .stat:focus-visible {
-  outline: 3px solid var(--color-crimson);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 @media (max-width: 640px) {
@@ -201,7 +201,7 @@ label textarea {
   font-weight: 400;
 }
 *:focus-visible {
-  outline: 3px solid var(--color-crimson);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 4px;
 }
 img {
@@ -240,7 +240,7 @@ img {
   background: var(--color-wine);
 }
 .btn.secondary {
-  color: var(--color-crimson);
+  color: var(--accent-foreground);
   background: white;
 }
 .btn.secondary:hover {
@@ -348,7 +348,7 @@ img {
   font-family: var(--font-serif);
   font-size: clamp(1.4rem, 2vw, 1.9rem);
   line-height: 1.1;
-  color: var(--color-wine);
+  color: var(--accent-foreground);
 }
 .brand-name small {
   display: block;
@@ -448,7 +448,7 @@ img {
   margin-top: 32px;
 }
 .steps svg {
-  color: var(--color-crimson);
+  color: var(--accent-foreground);
   margin-bottom: 20px;
 }
 .footer {
@@ -486,14 +486,60 @@ img {
   grid-template-columns: minmax(0, 1fr);
 }
 .filters {
-  background: #f6f6f7;
-  border-radius: 8px;
-  padding: 22px;
-  align-self: start;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: clamp(16px, 2.4vw, 28px);
 }
 .filters form {
   display: grid;
   gap: 16px;
+}
+.filter-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  align-items: end;
+}
+.filter-fields > label {
+  min-width: 0;
+}
+.filter-fields :is(input, select) {
+  block-size: 48px;
+}
+.filter-advanced {
+  border-block: 1px solid var(--border);
+}
+.filter-advanced summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.filter-advanced[open] .filter-fields {
+  padding-bottom: 16px;
+}
+.filter-actions,
+.filter-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.filter-actions {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+@media (max-width: 640px) {
+  .filter-submit {
+    width: 100%;
+  }
+  .filter-submit > * {
+    flex: 1 1 auto;
+  }
+}
+.filter-actions .nearby-filter {
+  justify-items: start;
 }
 .page-heading {
   padding-block: 42px 28px;
@@ -626,7 +672,7 @@ td {
 .stat strong {
   display: block;
   font-size: 2.2rem;
-  color: var(--color-wine);
+  color: var(--accent-foreground);
 }
 .skip {
   position: absolute;
@@ -685,7 +731,7 @@ td {
   min-width: 44px;
   min-height: 44px;
   padding: 8px;
-  color: var(--color-wine);
+  color: var(--accent-foreground);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
@@ -812,7 +858,7 @@ textarea:hover {
   height: 100%;
 }
 .property-card:focus-within {
-  outline: 3px solid var(--color-crimson);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 4px;
 }
 .property-card > a:focus-visible {
@@ -835,7 +881,7 @@ textarea:hover {
 .property-body .price {
   margin-top: auto;
   font-size: clamp(1.35rem, 2vw, 1.7rem);
-  color: var(--color-wine);
+  color: var(--accent-foreground);
 }
 .property-body .card-action {
   width: 100%;
@@ -857,7 +903,7 @@ textarea:hover {
   gap: 8px;
 }
 .tag.purpose {
-  color: var(--color-wine);
+  color: var(--accent-foreground);
   background: #fcf0f3;
 }
 .journey {
@@ -926,7 +972,7 @@ textarea:hover {
     box-shadow 0.2s;
 }
 .whatsapp-float:focus-visible {
-  outline: 3px solid var(--color-wine);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 4px;
 }
 html {
@@ -1024,9 +1070,6 @@ html {
   .search-box .btn {
     grid-column: 1 / -1;
   }
-  .filters form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .footer-grid {
     grid-template-columns: 2fr 1fr 1fr;
   }
@@ -1062,12 +1105,11 @@ html {
   .stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .catalog {
-    grid-template-columns: 225px minmax(0, 1fr);
-    gap: 28px;
-  }
-  .filters form {
-    grid-template-columns: minmax(0, 1fr);
+  .filter-primary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) repeat(
+        2,
+        minmax(0, 1fr)
+      );
   }
   .hero {
     grid-template-columns: 46% 54%;
@@ -1236,7 +1278,7 @@ html {
   margin-bottom: 8px;
 }
 .cookie-banner a {
-  color: var(--color-wine);
+  color: var(--accent-foreground);
   text-decoration: underline;
   min-height: 44px;
   display: inline-flex;

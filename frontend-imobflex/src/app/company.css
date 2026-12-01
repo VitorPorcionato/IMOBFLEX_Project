@@ -60,7 +60,7 @@ h3,
 }
 .company-kicker {
   font-weight: 600;
-  color: var(--color-crimson);
+  color: var(--accent-foreground);
   margin-bottom: 24px;
 }
 .company-lead {
@@ -132,7 +132,7 @@ h3,
   align-items: start;
 }
 .contact-options svg {
-  color: var(--color-crimson);
+  color: var(--accent-foreground);
   margin-top: 4px;
 }
 .contact-options h2 {
@@ -152,7 +152,7 @@ h3,
   min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 4px;
-  color: var(--color-crimson);
+  color: var(--accent-foreground);
 }
 .chat-assistant {
   position: fixed;
@@ -267,7 +267,7 @@ h3,
   display: flex;
   align-items: center;
   min-height: 44px;
-  color: var(--color-crimson);
+  color: var(--accent-foreground);
   text-decoration: underline;
 }
 .chat-message small {
@@ -285,7 +285,7 @@ h3,
   min-height: 44px;
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--color-crimson);
+  color: var(--accent-foreground);
   padding: 10px 12px;
   border-radius: 12px;
 }

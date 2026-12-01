@@ -120,30 +120,7 @@ class CuratedDemoSeeder implements ApplicationRunner {
         db.update("DELETE FROM property_images WHERE property_id=?", id);
         refreshed++;
       }
-      try (var stream =
-          new ClassPathResource("demo/curated/cover-%02d.jpg".formatted(i)).getInputStream()) {
-        var photo = ImageIO.read(stream);
-        if (photo == null) throw new IOException("Invalid bundled demo photograph");
-        for (int j = 0; j < 3; j++) {
-          // Each listing owns its photograph; extra frames are detail crops of that image.
-          var frame =
-              j == 0
-                  ? photo
-                  : photo.getSubimage(
-                      j == 1 ? 0 : photo.getWidth() / 3,
-                      0,
-                      photo.getWidth() * 2 / 3,
-                      photo.getHeight());
-          String path = images.save(Images.resize(frame, 1280));
-          String thumbnail = images.save(Images.resize(frame, 640));
-          db.update(
-              "INSERT INTO property_images(property_id,path,thumbnail,position) VALUES (?,?,?,?)",
-              id,
-              path,
-              thumbnail,
-              j);
-        }
-      }
+      addPhotos(db, images, id, i);
     }
     db.audit(
         null,
@@ -156,7 +133,34 @@ class CuratedDemoSeeder implements ApplicationRunner {
             + " exemplos originais atualizados; localidades SP verificadas no ViaCEP");
   }
 
-  private static List<String[]> rows(String resource) throws IOException {
+  static void addPhotos(Db db, ImageStorage images, long id, int index) throws IOException {
+    try (var stream =
+        new ClassPathResource("demo/curated/cover-%02d.jpg".formatted(index)).getInputStream()) {
+      var photo = ImageIO.read(stream);
+      if (photo == null) throw new IOException("Invalid bundled demo photograph");
+      for (int j = 0; j < 3; j++) {
+        // Each listing owns its photograph; extra frames are detail crops of that image.
+        var frame =
+            j == 0
+                ? photo
+                : photo.getSubimage(
+                    j == 1 ? 0 : photo.getWidth() / 3,
+                    0,
+                    photo.getWidth() * 2 / 3,
+                    photo.getHeight());
+        String path = images.save(Images.resize(frame, 1280));
+        String thumbnail = images.save(Images.resize(frame, 640));
+        db.update(
+            "INSERT INTO property_images(property_id,path,thumbnail,position) VALUES (?,?,?,?)",
+            id,
+            path,
+            thumbnail,
+            j);
+      }
+    }
+  }
+
+  static List<String[]> rows(String resource) throws IOException {
     try (var reader =
         new BufferedReader(
             new InputStreamReader(

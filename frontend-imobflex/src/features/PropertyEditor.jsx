@@ -34,7 +34,7 @@ export default function PropertyEditor({ id }) {
       "broker_id",
     ])
       data[key] = Number(data[key]);
-    for (const key of ["sale_price", "rent_price"])
+    for (const key of ["sale_price", "rent_price", "latitude", "longitude"])
       if (!data[key]) data[key] = null;
     data.cep = data.cep.replace(/\D/g, "");
     try {
@@ -59,7 +59,11 @@ export default function PropertyEditor({ id }) {
     const input = e.currentTarget.form.elements.cep,
       form = input.form,
       value = input.value.replace(/\D/g, "");
-    if (value.length !== 8) return;
+    if (value.length !== 8) {
+      setMessage("Informe um CEP com oito dígitos.");
+      return;
+    }
+    setMessage("");
     const previous = Object.fromEntries(
       ["street", "neighborhood", "city", "state"].map((name) => [
         name,
@@ -86,6 +90,48 @@ export default function PropertyEditor({ id }) {
       setMessage(
         "Consulta de CEP indisponível. Preencha o endereço manualmente.",
       );
+      return;
+    }
+    try {
+      const response = await fetch(
+        `https://brasilapi.com.br/api/cep/v2/${value}`,
+        {
+          signal: AbortSignal.timeout(5000),
+        },
+      );
+      if (!response.ok) throw new Error();
+      const { location } = await response.json();
+      const { latitude, longitude } = location?.coordinates || {};
+      const lat = Number(latitude),
+        lon = Number(longitude);
+      if (
+        latitude == null ||
+        latitude === "" ||
+        longitude == null ||
+        longitude === "" ||
+        !Number.isFinite(lat) ||
+        Math.abs(lat) > 90 ||
+        !Number.isFinite(lon) ||
+        Math.abs(lon) > 180
+      )
+        throw new Error();
+      if (input.value.replace(/\D/g, "") !== value || !form.isConnected) return;
+      if (form.elements.latitude.value || form.elements.longitude.value) {
+        setMessage(
+          "Endereço preenchido. As coordenadas informadas foram mantidas.",
+        );
+        return;
+      }
+      form.elements.latitude.value = lat.toFixed(6);
+      form.elements.longitude.value = lon.toFixed(6);
+      setMessage(
+        "Endereço e coordenadas aproximadas do CEP preenchidos. Confira antes de salvar.",
+      );
+    } catch {
+      if (input.value.replace(/\D/g, "") === value)
+        setMessage(
+          "Endereço preenchido. Não encontramos coordenadas para este CEP. Você pode informá-las manualmente.",
+        );
     }
   }
   async function upload(e) {
@@ -142,7 +188,8 @@ export default function PropertyEditor({ id }) {
         >
           Consultar CEP no ViaCEP
         </button>{" "}
-        Ao consultar, o CEP será enviado ao ViaCEP.
+        A consulta envia o CEP ao ViaCEP e à BrasilAPI para buscar endereço e
+        coordenadas aproximadas.
       </p>
       <form
         id="property-editor"
@@ -210,6 +257,30 @@ export default function PropertyEditor({ id }) {
             required
             maxLength={9}
             defaultValue={p.cep}
+            onChange={(event) => {
+              event.currentTarget.form.elements.latitude.value = "";
+              event.currentTarget.form.elements.longitude.value = "";
+            }}
+          />
+          <Field
+            label="Latitude"
+            name="latitude"
+            type="number"
+            min="-90"
+            max="90"
+            step="0.000001"
+            defaultValue={p.latitude}
+            error={fields.latitude}
+          />
+          <Field
+            label="Longitude"
+            name="longitude"
+            type="number"
+            min="-180"
+            max="180"
+            step="0.000001"
+            defaultValue={p.longitude}
+            error={fields.longitude}
           />
           <Field
             label="Rua"

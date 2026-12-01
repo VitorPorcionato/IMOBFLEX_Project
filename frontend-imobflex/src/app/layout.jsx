@@ -1,6 +1,8 @@
 import "./globals.css";
 import "./visual-refresh.css";
 import "./company.css";
+import "./home-brand.css";
+import "./interactive-motion.css";
 import Script from "next/script";
 import { cookies } from "next/headers";
 import CookiePreferences from "@/components/CookiePreferences";

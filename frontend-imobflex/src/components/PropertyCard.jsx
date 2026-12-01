@@ -43,6 +43,12 @@ export default function PropertyCard({
             <MapPin size={16} aria-hidden="true" />
             {p.neighborhood}, {p.city} · {p.state}
           </p>
+          {p.distance_km != null && (
+            <p className="muted">
+              {Number(p.distance_km).toLocaleString("pt-BR")} km de distância
+              aproximada
+            </p>
+          )}
           <div className="feature-row">
             <span>
               <Scan size={17} />

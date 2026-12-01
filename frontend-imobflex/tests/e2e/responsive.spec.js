@@ -28,6 +28,79 @@ test.beforeEach(async ({ context }) => {
   ]);
 });
 
+test("home stays balanced at phone, desktop and zoomed-out viewport sizes", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  for (const width of [320, 640, 768, 1024, 1440, 1920, 3840, 6144]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const title = page.getByRole("heading", { level: 1 });
+    if (width >= 1280) {
+      const lines = await title.evaluate(
+        (el) =>
+          el.getBoundingClientRect().height /
+          parseFloat(getComputedStyle(el).lineHeight),
+      );
+      expect(
+        lines,
+        `Heading should not be squeezed into many lines at ${width}px`,
+      ).toBeLessThanOrEqual(3.1);
+    }
+    const heroPhoto = page.locator(".home-hero-photo img");
+    await heroPhoto.scrollIntoViewIfNeeded();
+    await expect(heroPhoto).toHaveJSProperty("complete", true);
+    expect(await heroPhoto.evaluate((el) => el.naturalWidth)).toBeGreaterThan(
+      0,
+    );
+    if (width >= 768) {
+      const split = await page.locator(".home-hero-inner").evaluate((el) => {
+        const container = el.getBoundingClientRect();
+        const copy = el.querySelector(".hero-copy").getBoundingClientRect();
+        const photo = el
+          .querySelector(".home-hero-photo")
+          .getBoundingClientRect();
+        return {
+          portion: photo.width / container.width,
+          gap: photo.x - copy.right,
+          radius: getComputedStyle(el.querySelector(".home-hero-photo"))
+            .borderRadius,
+        };
+      });
+      expect(split.portion).toBeCloseTo(0.5, 2);
+      expect(Math.abs(split.gap)).toBeLessThan(1);
+      expect(split.radius).toBe("0px");
+    }
+    const photos = await page
+      .locator(".region-card, .home-hero-photo")
+      .evaluateAll((cards) =>
+        cards.map((card) => {
+          const frame = card.getBoundingClientRect();
+          const image = card.querySelector("img");
+          const photo = image.getBoundingClientRect();
+          return {
+            fit: getComputedStyle(image).objectFit,
+            frameWidth: frame.width,
+            frameHeight: frame.height,
+            imageWidth: photo.width,
+            imageHeight: photo.height,
+          };
+        }),
+      );
+    for (const photo of photos) {
+      expect(photo.fit).toBe("cover");
+      expect(Math.abs(photo.frameWidth - photo.imageWidth)).toBeLessThan(2);
+      expect(Math.abs(photo.frameHeight - photo.imageHeight)).toBeLessThan(2);
+    }
+  }
+});
+
 test("brand, menu, WhatsApp and layout across breakpoint boundaries", async ({
   page,
 }) => {
@@ -36,7 +109,9 @@ test("brand, menu, WhatsApp and layout across breakpoint boundaries", async ({
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/imoveis", { waitUntil: "networkidle" });
     await expect(page).toHaveTitle(/Imobflex/);
-    await expect(page.locator(".brand")).toContainText("Imobflex");
+    await expect(page.locator(".brand")).toHaveAccessibleName(
+      "Imobflex, início",
+    );
     const chat = page.getByRole("link", {
       name: "Falar pelo WhatsApp",
       exact: true,

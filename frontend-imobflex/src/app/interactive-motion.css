@@ -1,0 +1,104 @@
+/* Uma resposta visual comum para caixas que executam ações. */
+:is(.property-card, .region-card, .next-card, .property-path) {
+  --interactive-shadow:
+    0 16px 24px -12px rgb(24 14 19 / 45%), 0 4px 8px rgb(24 14 19 / 12%);
+}
+html[data-theme="dark"]
+  :is(.property-card, .region-card, .next-card, .property-path) {
+  --interactive-shadow: 0 16px 26px -10px rgb(0 0 0 / 80%), 0 0 0 1px #ffffff30;
+}
+:is(
+  .property-card,
+  .region-card,
+  .property-path,
+  .next-card,
+  .hero-link,
+  a.card,
+  a.stat,
+  a.btn,
+  button,
+  .theme-toggle,
+  .menu-toggle,
+  .back-button,
+  .chat-launcher,
+  .dash-nav a,
+  .calendar-cell a,
+  .pagination a,
+  .login-profile-options label,
+  .mobile-filter summary
+) {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.65, 0.3, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(
+      .property-card,
+      .region-card,
+      .property-path,
+      .next-card,
+      .hero-link,
+      a.card,
+      a.stat,
+      a.btn,
+      button,
+      .theme-toggle,
+      .menu-toggle,
+      .back-button,
+      .chat-launcher,
+      .dash-nav a,
+      .calendar-cell a,
+      .pagination a,
+      .login-profile-options label,
+      .mobile-filter summary
+    ):not(:disabled):hover {
+    transform: translateY(-3px);
+    box-shadow: var(--interactive-shadow, var(--shadow-card));
+  }
+  :is(.property-card, .region-card):hover img {
+    transform: scale(1.03);
+  }
+  :is(a.btn, button, .theme-toggle, .menu-toggle, .back-button):not(
+      :disabled
+    ):active {
+    transform: translateY(-1px);
+  }
+}
+
+/* O teclado recebe o mesmo destaque, preservando o anel de foco existente. */
+:is(.region-card, .property-path, .next-card, a.card, a.stat):focus-visible,
+.property-card:focus-within {
+  box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .property-card,
+    .region-card,
+    .property-path,
+    .next-card,
+    .hero-link,
+    a.card,
+    a.stat,
+    a.btn,
+    button,
+    .theme-toggle,
+    .menu-toggle,
+    .back-button,
+    .chat-launcher,
+    .dash-nav a,
+    .calendar-cell a,
+    .pagination a,
+    .login-profile-options label,
+    .mobile-filter summary
+  ) {
+    transform: none;
+    transition: none;
+  }
+  :is(.property-card, .region-card) img {
+    transform: none;
+  }
+}

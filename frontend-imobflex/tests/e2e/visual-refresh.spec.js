@@ -10,6 +10,27 @@ test("theme persists through navigation and reload with keyboard access", async 
   await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect
+    .poll(async () => {
+      const backgrounds = await page
+        .locator(
+          ".hero-actions .btn, .chat-launcher, .next-card-primary, .footer",
+        )
+        .evaluateAll((elements) =>
+          elements.map((el) => getComputedStyle(el).backgroundColor),
+        );
+      return new Set(backgrounds).size;
+    })
+    .toBe(1);
+  await expect(page.locator(".header-brand-logo")).toHaveAttribute(
+    "src",
+    /imobflex-logo-transparent/,
+  );
+  expect(
+    await page
+      .locator(".brand")
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+  ).toBe("rgba(0, 0, 0, 0)");
   await page
     .getByRole("link", { name: "Explorar imóveis", exact: true })
     .click();
@@ -35,16 +56,14 @@ test("home and catalog are accessible in both themes at phone and desktop widths
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const theme of ["light", "dark"]) {
-      await page
-        .context()
-        .addCookies([
-          {
-            name: "imobflex-theme",
-            value: theme,
-            domain: "localhost",
-            path: "/",
-          },
-        ]);
+      await page.context().addCookies([
+        {
+          name: "imobflex-theme",
+          value: theme,
+          domain: "localhost",
+          path: "/",
+        },
+      ]);
       for (const path of ["/", "/imoveis", "/login", "/privacidade"]) {
         await page.goto(path, { waitUntil: "networkidle" });
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);

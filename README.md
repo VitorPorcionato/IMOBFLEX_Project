@@ -29,7 +29,8 @@ O visitante pode pesquisar sem criar uma conta. O cliente autenticado solicita v
 ### Experiência pública
 
 - Home com busca, atalhos por tipo de imóvel e por cidade.
-- Catálogo de venda e locação, filtros combináveis, ordenação e paginação.
+- Aba Imóveis com filtros de venda e locação, paginação e busca em até 50 km com Perto de mim.
+- Ao autorizar Perto de mim, o navegador arredonda as coordenadas antes de usá-las. Uma preferência restrita ao catálogo expira em 15 minutos e pode ser desativada. A localização do visitante não é gravada no banco. Imóveis sem coordenadas continuam no catálogo geral.
 - Detalhes do imóvel com galeria, características, valores e contato com o corretor.
 - Páginas **Sobre nós**, **Contato**, **Termos de Uso** e **Política de Privacidade**.
 - Interface responsiva, menu móvel, tema claro/escuro e preferência de aparência salva.
@@ -222,7 +223,9 @@ SPRING_PROFILES_ACTIVE=demo
 DEMO_PASSWORD=<senha forte exclusiva para as contas fictícias>
 ```
 
-O fluxo completo do perfil `demo` prepara **25 exemplos**, com capas distintas, descrições próprias e localidades de São Paulo. O seed inicial cria três imóveis e contas de demonstração; uma expansão acrescenta dez; a curadoria atualiza os exemplos originais elegíveis e acrescenta outros doze. Marcadores de execução impedem repetir as expansões. Exemplos editados e registros removidos são tratados pelas condições de preservação dos seeds, portanto uma base já modificada pode ter quantidade diferente.
+Em uma base nova, o perfil `demo` prepara **35 exemplos**. O perfil `extra-demo` insere somente a expansão de dez anúncios fictícios, incluindo terrenos de venda e locação, em uma base com o proprietário e corretor de demonstração já cadastrados e ativos. A expansão reutiliza fotografias ilustrativas do projeto e executa uma vez por base. Dados anteriores podem fazer o total variar.
+
+No cadastro de imóvel, o ViaCEP preenche o endereço e a BrasilAPI complementa com coordenadas aproximadas do CEP, quando disponíveis. Confira a posição e ajuste as coordenadas manualmente se necessário.
 
 As contas `cliente@example.test` e `corretor@example.test` usam `DEMO_PASSWORD`. O proprietário de demonstração não possui portal. O administrador usa as credenciais configuradas em `BOOTSTRAP_EMAIL` e `BOOTSTRAP_PASSWORD`. Não há senha administrativa real publicada no README.
 

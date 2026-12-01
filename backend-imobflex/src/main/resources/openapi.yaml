@@ -518,7 +518,20 @@
     "/public/properties": {
       "get": {
         "summary": "Catálogo paginado; dados privados omitidos",
+        "description": "Com lat e lon, filtra imóveis georreferenciados em até 50 km, retorna distance_km e ordena pelo mais próximo.",
         "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "description": "Latitude de origem. Requer lon.",
+            "schema": { "type": "number", "minimum": -90, "maximum": 90 }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "description": "Longitude de origem. Requer lat.",
+            "schema": { "type": "number", "minimum": -180, "maximum": 180 }
+          },
           {
             "name": "purpose",
             "in": "query",
@@ -2705,6 +2718,14 @@
           },
           "state": {
             "type": "string"
+          },
+          "latitude": {
+            "type": ["number", "string", "null"],
+            "description": "Latitude decimal de -90 a 90, com até seis casas. Preencher junto com longitude."
+          },
+          "longitude": {
+            "type": ["number", "string", "null"],
+            "description": "Longitude decimal de -180 a 180, com até seis casas. Preencher junto com latitude."
           },
           "sale_price": {
             "type": "string"

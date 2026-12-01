@@ -26,7 +26,10 @@ class PropertyService {
       @Min(0) int bathrooms,
       @Min(0) int parking,
       @Min(1) long owner_id,
-      @Min(1) long broker_id) {}
+      @Min(1) long broker_id,
+      @DecimalMin("-90") @DecimalMax("90") @Digits(integer = 3, fraction = 6) BigDecimal latitude,
+      @DecimalMin("-180") @DecimalMax("180") @Digits(integer = 3, fraction = 6)
+          BigDecimal longitude) {}
 
   static final String PUBLIC =
       "p.id,p.title,p.type,p.purpose,p.description,p.neighborhood,p.city,p.state,p.sale_price,p.rent_price,p.area,p.bedrooms,p.bathrooms,p.parking,p.status,p.created_at,p.entry_reason,p.entry_recipient,p.entry_until,(SELECT"
@@ -51,6 +54,8 @@ class PropertyService {
   }
 
   void validate(Input i) {
+    if ((i.latitude() == null) != (i.longitude() == null))
+      throw new Fault(400, "Informe latitude e longitude juntas.");
     if (!Set.of("HOUSE", "APARTMENT", "PENTHOUSE", "LAND", "COMMERCIAL", "WAREHOUSE")
             .contains(i.type())
         || !Set.of("SALE", "RENT", "BOTH").contains(i.purpose()))
@@ -95,7 +100,9 @@ class PropertyService {
       i.bathrooms(),
       i.parking(),
       i.owner_id(),
-      i.broker_id()
+      i.broker_id(),
+      i.latitude(),
+      i.longitude()
     };
   }
 
@@ -106,8 +113,8 @@ class PropertyService {
     long id =
         db.insert(
             "INSERT INTO"
-                + " properties(title,type,purpose,description,cep,street,number,neighborhood,city,state,sale_price,rent_price,area,bedrooms,bathrooms,parking,owner_id,broker_id)"
-                + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                + " properties(title,type,purpose,description,cep,street,number,neighborhood,city,state,sale_price,rent_price,area,bedrooms,bathrooms,parking,owner_id,broker_id,latitude,longitude)"
+                + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             values(i));
     db.audit(access.id(), "CREATE", "property", id, "PENDING");
     return id;
@@ -129,7 +136,7 @@ class PropertyService {
     args.add(id);
     db.update(
         "UPDATE properties SET"
-            + " title=?,type=?,purpose=?,description=?,cep=?,street=?,number=?,neighborhood=?,city=?,state=?,sale_price=?,rent_price=?,area=?,bedrooms=?,bathrooms=?,parking=?,owner_id=?,broker_id=?"
+            + " title=?,type=?,purpose=?,description=?,cep=?,street=?,number=?,neighborhood=?,city=?,state=?,sale_price=?,rent_price=?,area=?,bedrooms=?,bathrooms=?,parking=?,owner_id=?,broker_id=?,latitude=?,longitude=?"
             + " WHERE id=?",
         args.toArray());
     db.audit(access.id(), "EDIT", "property", id, "Campos do anúncio atualizados");
@@ -233,6 +240,17 @@ class PropertyService {
   Map<String, Object> search(Map<String, String> filters) {
     var args = new ArrayList<Object>();
     var where = new StringBuilder(" WHERE p.status IN ('AVAILABLE','NEGOTIATING')");
+    boolean nearby = filters.containsKey("lat") || filters.containsKey("lon");
+    String from = " FROM properties p";
+    String distance =
+        "ST_Distance_Sphere(POINT(IF(p.longitude=-180,180,p.longitude),p.latitude),"
+            + "POINT(origin.lon,origin.lat))/1000";
+    if (nearby) {
+      args.add(coordinate(filters.get("lat"), -90, 90));
+      args.add(coordinate(filters.get("lon"), -180, 180));
+      from += " CROSS JOIN (SELECT ? AS lat, ? AS lon) origin";
+      where.append(" AND ").append(distance).append(" <= 50");
+    }
     String purpose = filters.getOrDefault("purpose", "");
     if (!purpose.isBlank()) {
       if (!Set.of("SALE", "RENT").contains(purpose)) throw new Fault(400, "Finalidade inválida.");
@@ -283,7 +301,7 @@ class PropertyService {
     }
     int page = Math.max(0, Integer.parseInt(filters.getOrDefault("page", "0")));
     if (page > 100000) throw new Fault(400, "Página inválida.");
-    long total = db.count("SELECT COUNT(*) FROM properties p" + where, args.toArray());
+    long total = db.count("SELECT COUNT(*)" + from + where, args.toArray());
     String sort = filters.getOrDefault("sort", "newest");
     String order =
         switch (sort) {
@@ -291,7 +309,9 @@ class PropertyService {
           case "priceDesc" -> price + " DESC,p.id DESC";
           default -> "p.created_at DESC,p.id DESC";
         };
-    if (sort.equals("relevance") && !q.isBlank()) {
+    if (nearby) {
+      order = "distance_km ASC,p.id DESC";
+    } else if (sort.equals("relevance") && !q.isBlank()) {
       order =
           "CASE WHEN p.neighborhood=? THEN 0 WHEN p.city=? THEN 1 ELSE 2 END,p.created_at DESC,p.id"
               + " DESC";
@@ -304,7 +324,8 @@ class PropertyService {
         db.list(
             "SELECT "
                 + PUBLIC
-                + " FROM properties p"
+                + (nearby ? ",ROUND(" + distance + ",1) AS distance_km" : "")
+                + from
                 + where
                 + " ORDER BY "
                 + order
@@ -316,5 +337,18 @@ class PropertyService {
         page,
         "size",
         12);
+  }
+
+  private static double coordinate(String value, double min, double max) {
+    if (value != null) {
+      try {
+        double parsed = Double.parseDouble(value);
+        if (Double.isFinite(parsed) && parsed >= min && parsed <= max)
+          return parsed == -180 ? 180 : parsed;
+      } catch (NumberFormatException ignored) {
+        // Invalid coordinates follow the same response as missing values.
+      }
+    }
+    throw new Fault(400, "Coordenadas inválidas para a busca por proximidade.");
   }
 }
