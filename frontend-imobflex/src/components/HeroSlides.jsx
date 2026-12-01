@@ -35,11 +35,7 @@ export default function HeroSlides() {
   return (
     <div className="hero-photo home-hero-photo">
       <img src={src} alt={alt} fetchPriority={index === 0 ? "high" : "auto"} />
-      <div className="photo-caption">
-        Abra espaço para o que vem.
-        <br />
-        <small>Imagem ilustrativa</small>
-      </div>
+      <div className="photo-caption">Abra espaço para o que vem.</div>
       {!reduced && (
         <button
           type="button"
